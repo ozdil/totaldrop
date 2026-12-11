@@ -484,7 +484,7 @@ not counted.
 | `LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LC_NUMERIC`, `LANG` | `totaldrop-l10n` (`crates/totaldrop-l10n/src/locale.rs:91-109`) | Interface language and number formatting (gettext order) |
 | `TOTALDROP_TEST_SERVER`, `TOTALDROP_TEST_SERVER_LIMITED`, `TOTALDROP_TEST_RELAY`, `TOTALDROP_TEST_RELAY_LIMITED` | End-to-end tests (`crates/totaldrop-cli/tests/end_to_end.rs:28`, `crates/totaldrop-cli/tests/end_to_end.rs:49`, `crates/totaldrop-cli/tests/end_to_end.rs:80`, `crates/totaldrop-cli/tests/end_to_end.rs:95`) | Runs tests against Workers (`wrangler dev`) instead of the Rust servers (`.github/workflows/server.yml:112-115`) |
 | `SESSION_BYTES`, `SESSION_TIME_MS` | Relay Worker vars (`server/relay-worker/src/pair-core.ts:188-196`) | Per-key byte limit and per-pair time limit; unset in production, CI passes low values to local `wrangler dev --var` (`.github/workflows/server.yml:98`) |
-| `TOTALDROP_REQUIRE_IPV6` | Core tests (`crates/totaldrop-core/src/transport.rs:1926`) | Fails the test instead of skipping on machines without IPv6 |
+| `TOTALDROP_REQUIRE_IPV6` | Core tests (`crates/totaldrop-core/src/transport.rs:1948`) | Fails the test instead of skipping on machines without IPv6 |
 | `CI` | Linux tests (`linux/src/instance.rs:644`, `linux/src/sleep.rs:203`) | Adjusts checks that require a desktop session in CI |
 | `ANDROID_UPLOAD_STORE_FILE`, `ANDROID_UPLOAD_PASSWORD`, `ANDROID_UPLOAD_ALIAS`, `TOTALDROP_REQUIRE_RELEASE_KEY` | Android build (`app/android/app/build.gradle.kts:22-61`) | Upload key from CI environment secrets only; with `REQUIRE` set, an unsigned build fails |
 | `CLOUDFLARE_API_TOKEN` | Deploy step only (`.github/workflows/deploy.yml:155`) | Guarded by the `cloudflare` environment approval |
