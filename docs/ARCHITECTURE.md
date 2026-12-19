@@ -260,16 +260,16 @@ Step by step:
    enters the `Send` branch (`crates/totaldrop-cli/src/main.rs:1001`), and
    calls `send()` (`crates/totaldrop-cli/src/main.rs:634`).
 2. `PreparedSend::new` scans files on a separate thread
-   (`crates/totaldrop-core/src/lib.rs:456`,
+   (`crates/totaldrop-core/src/lib.rs:552`,
    `crates/totaldrop-core/src/transfer.rs:723` `scan`). For sending text,
-   `PreparedSend::text` (`crates/totaldrop-core/src/lib.rs:467`, `crates/totaldrop-core/src/transfer.rs:612` `text_entry`).
+   `PreparedSend::text` (`crates/totaldrop-core/src/lib.rs:563`, `crates/totaldrop-core/src/transfer.rs:612` `text_entry`).
 3. `ready` generates device keys, allocates a nameplate from rendezvous,
    generates the code on the device, and claims the mailbox
-   (`crates/totaldrop-core/src/lib.rs:472-483`;
+   (`crates/totaldrop-core/src/lib.rs:568-579`;
    `crates/totaldrop-core/src/rendezvous.rs:216` `allocate`, `crates/totaldrop-core/src/rendezvous.rs:245`
    `Mailbox::claim`; `crates/totaldrop-proto/src/lib.rs:186`
    `TransferCode`).
-4. `run_with` (`crates/totaldrop-core/src/lib.rs:532`):
+4. `run_with` (`crates/totaldrop-core/src/lib.rs:628`):
    - UDP socket (`crates/totaldrop-core/src/transport.rs:309`
      `bind_socket`) and single-use endpoint key (`crates/totaldrop-core/src/transport.rs:76`).
    - `own_hints` (`crates/totaldrop-core/src/lib.rs:102`): local
@@ -297,7 +297,7 @@ Step by step:
      `path::Fallback` (`crates/totaldrop-core/src/path.rs:177`) watches
      the path, switching to the relay after 8 s of silence
      (`crates/totaldrop-core/src/path.rs:148` `FALLBACK_SILENCE`). The state
-     is a named type: `Keep` (`crates/totaldrop-core/src/lib.rs:345`).
+     is a named type: `Keep` (`crates/totaldrop-core/src/lib.rs:368`).
    - `secure::handshake_on` (`crates/totaldrop-core/src/secure.rs:135`):
      Noise XXpsk3 (`crates/totaldrop-core/src/secure.rs:16`), followed by
      ML-KEM-768 and four verification words
@@ -318,10 +318,10 @@ Step by step:
 ### 2.2 `totaldrop receive <code>`
 
 1. `crates/totaldrop-cli/src/main.rs:1027` → `receive()` (`crates/totaldrop-cli/src/main.rs:703`) → `IncomingOffer::connect_with`
-   (`crates/totaldrop-cli/src/main.rs:757` → `crates/totaldrop-core/src/lib.rs:717`).
-2. `IncomingOffer::connect` (`crates/totaldrop-core/src/lib.rs:753`):
+   (`crates/totaldrop-cli/src/main.rs:757` → `crates/totaldrop-core/src/lib.rs:824`).
+2. `IncomingOffer::connect` (`crates/totaldrop-core/src/lib.rs:860`):
    parses the code (`TransferCode::parse`), claims the mailbox without a
-   token (`crates/totaldrop-core/src/lib.rs:756`), and runs the same
+   token (`crates/totaldrop-core/src/lib.rs:863`), and runs the same
    `own_hints` and `pairing::exchange` steps in the responder role.
 3. The relay is used only if the relay proposed by the sender **matches
    the receiver's own setting** (`crates/totaldrop-core/src/lib.rs:238`
@@ -331,7 +331,7 @@ Step by step:
    `secure::handshake` (`crates/totaldrop-core/src/secure.rs:108`), `transfer::receive_offer`
    (`crates/totaldrop-core/src/transfer.rs:1294`): the manifest is
    validated and nothing is written to disk.
-5. Once the user accepts, `accept_with` (`crates/totaldrop-cli/src/main.rs:840` → `crates/totaldrop-core/src/lib.rs:831`) →
+5. Once the user accepts, `accept_with` (`crates/totaldrop-cli/src/main.rs:840` → `crates/totaldrop-core/src/lib.rs:948`) →
    `transfer::accept` (`crates/totaldrop-core/src/transfer.rs:1892`).
    Write path: `check_beneath` (`crates/totaldrop-core/src/transfer.rs:1474`),
    `make_dir` which does not follow symlinks (`crates/totaldrop-core/src/transfer.rs:1491`),
@@ -408,8 +408,8 @@ The Rust servers are the second implementation of the same protocol:
 | `Batch` | `crates/totaldrop-proto/src/relay.rs:157` | Relay frames (custom binary format) |
 | `DeviceKeys` | `crates/totaldrop-crypto/src/identity.rs:66` | Ed25519 + ML-DSA-65 + X25519 + ML-KEM-768 keys regenerated for every transfer |
 | `Cpace`, `MailboxCipher`, `Sealer`/`Opener`, `EntryCipher` | `crates/totaldrop-crypto/src/cpace.rs:144`, `crates/totaldrop-crypto/src/channel.rs:32`, `crates/totaldrop-crypto/src/channel.rs:166`/`crates/totaldrop-crypto/src/channel.rs:172`, `crates/totaldrop-crypto/src/lib.rs:154` | Key agreement and encryption states |
-| `SendOptions`, `ReceiveOptions`, `PathOptions` | `crates/totaldrop-core/src/lib.rs:417`, `crates/totaldrop-core/src/lib.rs:674`, `crates/totaldrop-core/src/lib.rs:155` | Inputs to the client engine |
-| `PreparedSend`, `IncomingOffer` | `crates/totaldrop-core/src/lib.rs:437`, `crates/totaldrop-core/src/lib.rs:693` | Two-stage objects of the public API |
+| `SendOptions`, `ReceiveOptions`, `PathOptions` | `crates/totaldrop-core/src/lib.rs:513`, `crates/totaldrop-core/src/lib.rs:781`, `crates/totaldrop-core/src/lib.rs:155` | Inputs to the client engine |
+| `PreparedSend`, `IncomingOffer` | `crates/totaldrop-core/src/lib.rs:533`, `crates/totaldrop-core/src/lib.rs:800` | Two-stage objects of the public API |
 | `Event` | `crates/totaldrop-core/src/lib.rs:51` | Events sent to the UI (`Waiting`, `Connected`, `Progress`, …) |
 
 ### 3.2 Database schemas
@@ -484,7 +484,7 @@ not counted.
 | `LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LC_NUMERIC`, `LANG` | `totaldrop-l10n` (`crates/totaldrop-l10n/src/locale.rs:91-109`) | Interface language and number formatting (gettext order) |
 | `TOTALDROP_TEST_SERVER`, `TOTALDROP_TEST_SERVER_LIMITED`, `TOTALDROP_TEST_RELAY`, `TOTALDROP_TEST_RELAY_LIMITED` | End-to-end tests (`crates/totaldrop-cli/tests/end_to_end.rs:28`, `crates/totaldrop-cli/tests/end_to_end.rs:49`, `crates/totaldrop-cli/tests/end_to_end.rs:80`, `crates/totaldrop-cli/tests/end_to_end.rs:95`) | Runs tests against Workers (`wrangler dev`) instead of the Rust servers (`.github/workflows/server.yml:112-115`) |
 | `SESSION_BYTES`, `SESSION_TIME_MS` | Relay Worker vars (`server/relay-worker/src/pair-core.ts:188-196`) | Per-key byte limit and per-pair time limit; unset in production, CI passes low values to local `wrangler dev --var` (`.github/workflows/server.yml:98`) |
-| `TOTALDROP_REQUIRE_IPV6` | Core tests (`crates/totaldrop-core/src/transport.rs:1930`) | Fails the test instead of skipping on machines without IPv6 |
+| `TOTALDROP_REQUIRE_IPV6` | Core tests (`crates/totaldrop-core/src/transport.rs:1926`) | Fails the test instead of skipping on machines without IPv6 |
 | `CI` | Linux tests (`linux/src/instance.rs:644`, `linux/src/sleep.rs:203`) | Adjusts checks that require a desktop session in CI |
 | `ANDROID_UPLOAD_STORE_FILE`, `ANDROID_UPLOAD_PASSWORD`, `ANDROID_UPLOAD_ALIAS`, `TOTALDROP_REQUIRE_RELEASE_KEY` | Android build (`app/android/app/build.gradle.kts:22-61`) | Upload key from CI environment secrets only; with `REQUIRE` set, an unsigned build fails |
 | `CLOUDFLARE_API_TOKEN` | Deploy step only (`.github/workflows/deploy.yml:155`) | Guarded by the `cloudflare` environment approval |
@@ -694,8 +694,8 @@ affairs; if work is needed, an issue is opened.
    cannot enter a server by accident; `tools/check-layers.mjs` enforces
    this.
 4. **Small public surface in core.** The apps talk only to `PreparedSend`
-   and `IncomingOffer` (`crates/totaldrop-core/src/lib.rs:437`,
-   `crates/totaldrop-core/src/lib.rs:693`), which is why all three apps
+   and `IncomingOffer` (`crates/totaldrop-core/src/lib.rs:533`,
+   `crates/totaldrop-core/src/lib.rs:800`), which is why all three apps
    follow the same flow ([2.3](#23-the-same-flow-in-the-apps)).
    `crates/totaldrop-core/src/lib.rs`, however, also carries path
    selection and relay decisions across roughly 1,050 lines, consistent
