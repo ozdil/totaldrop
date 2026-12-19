@@ -267,7 +267,7 @@ Step by step:
    generates the code on the device, and claims the mailbox
    (`crates/totaldrop-core/src/lib.rs:472-483`;
    `crates/totaldrop-core/src/rendezvous.rs:216` `allocate`, `crates/totaldrop-core/src/rendezvous.rs:245`
-   `Mailbox::claim`; `crates/totaldrop-proto/src/lib.rs:185`
+   `Mailbox::claim`; `crates/totaldrop-proto/src/lib.rs:186`
    `TransferCode`).
 4. `run_with` (`crates/totaldrop-core/src/lib.rs:532`):
    - UDP socket (`crates/totaldrop-core/src/transport.rs:309`
@@ -294,9 +294,9 @@ Step by step:
      starts after 400 ms and the relay after 1200 ms
      (`crates/totaldrop-core/src/transport.rs:547`, `crates/totaldrop-core/src/transport.rs:551`).
    - If a direct path wins, the relay connection is parked and
-     `path::Fallback` (`crates/totaldrop-core/src/path.rs:157`) watches
+     `path::Fallback` (`crates/totaldrop-core/src/path.rs:177`) watches
      the path, switching to the relay after 8 s of silence
-     (`crates/totaldrop-core/src/path.rs:128` `FALLBACK_SILENCE`). The state
+     (`crates/totaldrop-core/src/path.rs:148` `FALLBACK_SILENCE`). The state
      is a named type: `Keep` (`crates/totaldrop-core/src/lib.rs:345`).
    - `secure::handshake_on` (`crates/totaldrop-core/src/secure.rs:135`):
      Noise XXpsk3 (`crates/totaldrop-core/src/secure.rs:16`), followed by
@@ -399,9 +399,9 @@ The Rust servers are the second implementation of the same protocol:
 
 | Structure | Location | What it holds |
 | --- | --- | --- |
-| `TransferCode` | `crates/totaldrop-proto/src/lib.rs:185` | Nameplate + words; parsing and canonical form |
-| `limits` | `crates/totaldrop-proto/src/lib.rs:15-31` | 100,000 entries, 16 MiB manifest, depth 64, 1 MiB chunk |
-| `SafePath` | `crates/totaldrop-proto/src/lib.rs:68`, `crates/totaldrop-proto/src/lib.rs:103` `validate_path` | Validated relative path |
+| `TransferCode` | `crates/totaldrop-proto/src/lib.rs:186` | Nameplate + words; parsing and canonical form |
+| `limits` | `crates/totaldrop-proto/src/lib.rs:16-32` | 100,000 entries, 16 MiB manifest, depth 64, 1 MiB chunk |
+| `SafePath` | `crates/totaldrop-proto/src/lib.rs:69`, `crates/totaldrop-proto/src/lib.rs:104` `validate_path` | Validated relative path |
 | `ClientMessage` / `ServerMessage` | `crates/totaldrop-proto/src/wire.rs:86`, `crates/totaldrop-proto/src/wire.rs:200` | Rendezvous wire messages (CBOR) |
 | `Certificate`, `Hints` | `crates/totaldrop-proto/src/wire.rs:344`, `crates/totaldrop-proto/src/wire.rs:536` | Device certificate; addresses, endpoint key, relay URL |
 | `Manifest`, `Entry`, `Control`, `DataHeader` | `crates/totaldrop-proto/src/wire.rs:789`, `crates/totaldrop-proto/src/wire.rs:658`, `crates/totaldrop-proto/src/wire.rs:916`, `crates/totaldrop-proto/src/wire.rs:1230` | Offer, entries, control messages, data stream header |
@@ -812,7 +812,7 @@ document:
 
 | Issue | Status / location | In this document |
 | --- | --- | --- |
-| #424 | Fixed: ping has a timeout (`crates/totaldrop-core/src/relay.rs:641` `ping_within`) | 2.1 (relay fallback) |
+| #424 | Fixed: ping has a timeout (`crates/totaldrop-core/src/relay.rs:642` `ping_within`) | 2.1 (relay fallback) |
 | #425 | Fixed: the losing mapping in the race is also closed (`crates/totaldrop-core/src/portmap.rs:331`) | 2.1 (`own_hints`) |
 | #426 | Fixed: counting in `server/relay-worker/src/count.ts:36` `noteGiven` | 3.2 (`Pair`), 5.2 |
 | #427 | Fixed: folder is opened via URL (`linux/qml/ResultPanel.qml:135`) | — (interface) |
