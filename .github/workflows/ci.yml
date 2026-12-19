@@ -235,7 +235,7 @@ jobs:
           lint
 
   # Secrets and signing keys never enter the repository (docs/process.md,
-  # "Gizli bilgiler"). The pre-commit hooks catch them before a commit, but
+  # "Secrets"). The pre-commit hooks catch them before a commit, but
   # they are optional and `git commit --no-verify` skips them; this job is
   # the check nobody can skip (#378). Cheap, so it runs on every change.
   secrets:
@@ -284,7 +284,7 @@ jobs:
           )
           if [ -n "$found" ]; then
             printf '%s\n' "$found"
-            echo "::error::Signing keys, key.properties and .gitleaksignore must not be committed (docs/process.md, \"Gizli bilgiler\")."
+            echo "::error::Signing keys, key.properties and .gitleaksignore must not be committed (docs/process.md, \"Secrets\")."
             exit 1
           fi
       # gitleaks over the commits scanned. Findings are printed redacted,
