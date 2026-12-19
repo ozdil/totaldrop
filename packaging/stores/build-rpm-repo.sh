@@ -141,10 +141,10 @@ trap 'rm -rf "$tmp"' EXIT
 find "$rpms_dir" -maxdepth 1 -type f -name '*.rpm' | LC_ALL=C sort > "$tmp/rpm-list"
 [ -s "$tmp/rpm-list" ] || die "no .rpm files found in $rpms_dir"
 
-# Clear previous distro outputs so stale RPMs never leak into repodata.
-rm -rf -- "$out_dir/$distro"
-mkdir -p -- "$out_dir/$distro"
-
+# Filter and validate matching RPMs for $distro before clearing previous outputs,
+# because merged release directories contain both Fedora (.fc*) and openSUSE
+# (.opensuse.*) RPMs and rpmvercmp sorts .opensuse > .fc44.
+: > "$tmp/matched"
 arches=
 while IFS= read -r rpm_path; do
   base=$(basename -- "$rpm_path")
@@ -158,6 +158,16 @@ while IFS= read -r rpm_path; do
   esac
   stem=${base%.rpm}
   arch=${stem##*.}
+  without_arch=${stem%.*}
+  # Skip the other distro's RPMs before the architecture allowlist, so an
+  # architecture only the other distro ships never aborts this build.
+  case "$distro:$without_arch" in
+  fedora:*.opensuse|fedora:*.opensuse.*) continue ;;
+  fedora:*.fc[0-9]*) ;;
+  opensuse:*.fc[0-9]*) continue ;;
+  opensuse:*.opensuse|opensuse:*.opensuse.*) ;;
+  *) die "RPM filename '$base' does not carry a recognized $distro release tag" ;;
+  esac
   case $arch in
   x86_64|aarch64|armv7hl|ppc64le|riscv64|s390x|noarch) ;;
   *) die "unsupported RPM architecture '$arch' in $base" ;;
@@ -166,15 +176,33 @@ while IFS= read -r rpm_path; do
     hdr_arch=$(rpm -qp --qf '%{ARCH}' -- "$rpm_path" 2>/dev/null || true)
     [ "$hdr_arch" = "$arch" ] || \
       die "RPM header architecture '$hdr_arch' does not match filename architecture '$arch' for $base"
+    hdr_rel=$(rpm -qp --qf '%{RELEASE}' -- "$rpm_path" 2>/dev/null || true)
+    case "$distro:$hdr_rel" in
+    fedora:*.fc[0-9]*) ;;
+    opensuse:*.opensuse|opensuse:*.opensuse.*) ;;
+    *) die "RPM header release '$hdr_rel' does not match --distro $distro for $base" ;;
+    esac
   fi
-  mkdir -p -- "$out_dir/$distro/$arch"
-  cp -- "$rpm_path" "$out_dir/$distro/$arch/$base"
-  touch -d "@$SOURCE_DATE_EPOCH" -- "$out_dir/$distro/$arch/$base"
+  printf '%s\t%s\n' "$arch" "$base" >> "$tmp/matched"
   case " $arches " in
   *" $arch "*) ;;
   *) arches="${arches:+$arches }$arch" ;;
   esac
 done < "$tmp/rpm-list"
+
+[ -s "$tmp/matched" ] || die "no $distro .rpm files found in $rpms_dir"
+
+# Clear previous distro outputs so stale RPMs never leak into repodata.
+rm -rf -- "$out_dir/$distro"
+mkdir -p -- "$out_dir/$distro"
+
+# Rebuild each source path from $rpms_dir and the validated basename, so a tab
+# in the --rpms directory name can never split the staged list.
+while IFS='	' read -r arch base; do
+  mkdir -p -- "$out_dir/$distro/$arch"
+  cp -- "$rpms_dir/$base" "$out_dir/$distro/$arch/$base"
+  touch -d "@$SOURCE_DATE_EPOCH" -- "$out_dir/$distro/$arch/$base"
+done < "$tmp/matched"
 
 arches=$(printf '%s\n' $arches | LC_ALL=C sort | tr '\n' ' ' | sed 's/ $//')
 
